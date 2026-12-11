@@ -58,12 +58,15 @@ The app saves much more slowly than the Swift program, so the gap is a smaller s
 
 ## App results
 
-iPhone 17 Simulator, iOS 27.0, expo-file-system 58.0.17, release build:
+iPhone 17 Simulator, iOS 27.0, expo-file-system 58.0.17, release build. Each row is one batch of runs:
 
 | expo-file-system | Kills | `target.txt` missing |
 | --- | --- | --- |
-| 58.0.17 as published | 60 | 8 |
+| 58.0.17 as published | 30 | 3 |
+| 58.0.17 as published | 30 | 5 |
+| 58.0.17 as published | 100 | 11 |
 | with the fix (`rename(2)` over the target) | 50 | 0 |
+| with the fix (`rename(2)` over the target) | 200 | 0 |
 
 Expected: `target.txt` always holds either the old or the new contents.
 
