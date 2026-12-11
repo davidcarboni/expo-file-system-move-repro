@@ -23,9 +23,19 @@ It needs Xcode's command line tools. On an Apple Silicon Mac with APFS:
 | Mode | Kills | `target.txt` missing |
 | --- | --- | --- |
 | `expo` | 200 | 49 |
+| `expo` | 200 | 45 |
+| `rename` | 200 | 0 |
 | `rename` | 200 | 0 |
 
 macOS and iOS share the same kernel, file system and Foundation calls. The app below shows the same result on the iOS Simulator.
+
+### Behaviour check
+
+[swift/behaviour-check.swift](swift/behaviour-check.swift) checks that the fix changes nothing else. It holds a copy of the fixed `move`, and checks a file over a file, a file to an empty path, a file over a folder (empty or not) and a folder over a folder.
+
+```sh
+cd swift && xcrun swiftc behaviour-check.swift -o behaviour-check && ./behaviour-check
+```
 
 ## The app
 

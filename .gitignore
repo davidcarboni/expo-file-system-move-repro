@@ -41,3 +41,4 @@ yarn-error.*
 /android
 swift/move-kill-test
 swift/work/
+swift/behaviour-check
