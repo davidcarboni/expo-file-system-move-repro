@@ -4,9 +4,32 @@ A minimal reproduction for an expo-file-system bug on iOS.
 
 On iOS, `file.move(target, { overwrite: true })` deletes `target`, then moves `file`. If the app is killed between those two calls, `target` is missing. Apps that save safely write a temporary file and move it over the real one, so they can lose that file.
 
-The app in [App.tsx](App.tsx) does that in a loop: write `temp-N`, then move it over `target.txt` with `overwrite: true`. When it next opens, it checks whether `target.txt` survived and counts the result.
+There are two reproductions:
 
-## Run it
+- **[swift/](swift/)**: a small Swift program that makes the same two calls as expo-file-system. It runs on a Mac in about a minute, with no build or simulator. Start here.
+- **The app**: an Expo app that does the same with `File.move`, for the iOS Simulator or a device.
+
+## Quickest: the Swift program
+
+[swift/move-kill-test.swift](swift/move-kill-test.swift) overwrites `target.txt` in a loop. In `expo` mode it does what `FileSystemPath.move(to:options:)` does: `FileManager.removeItem`, then `FileManager.moveItem`. In `rename` mode it calls `rename(2)` instead. [swift/run.sh](swift/run.sh) kills it at a random moment, many times over, and counts how often `target.txt` is missing.
+
+```sh
+swift/run.sh expo 200     # what expo-file-system does today
+swift/run.sh rename 200   # with the fix
+```
+
+It needs Xcode's command line tools. On an Apple Silicon Mac with APFS:
+
+| Mode | Kills | `target.txt` missing |
+| --- | --- | --- |
+| `expo` | 200 | 49 |
+| `rename` | 200 | 0 |
+
+macOS and iOS share the same kernel, file system and Foundation calls. The app below shows the same result on the iOS Simulator.
+
+## The app
+
+The app in [App.tsx](App.tsx) does the same with expo-file-system: write `temp-N`, then `temp.move(target, { overwrite: true })`. When it next opens, it checks whether `target.txt` survived and counts the result.
 
 Use a development or release build. Expo Go works too, but the scripted test needs a build installed on a simulator.
 
@@ -29,9 +52,11 @@ npx expo run:ios --configuration Release
 ./kill-loop.sh 50 <udid>     # or on a given simulator
 ```
 
-The script launches the app, which starts saving straight away. It kills the app at a random moment, then repeats. At the end it prints the counts.
+The script launches the app, which starts saving straight away. It kills the app at a random moment, checks `target.txt`, prints the count so far, then repeats.
 
-## Results
+The app saves much more slowly than the Swift program, so the gap is a smaller share of its time. Expect fewer misses, and use more runs.
+
+## App results
 
 iPhone 17 Simulator, iOS 27.0, expo-file-system 58.0.17, release build:
 
